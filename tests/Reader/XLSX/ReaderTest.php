@@ -654,6 +654,39 @@ final class ReaderTest extends TestCase
         self::assertSame($expectedRows, $allRows);
     }
 
+    #[DataProvider('provideCountShouldMatchTheIteratedRowsCases')]
+    public function testCountShouldMatchTheIteratedRows(string $fileName): void
+    {
+        $expectedRows = $this->getAllRowsForFile($fileName);
+
+        $reader = new Reader(new Options(tempFolder: (new TestUsingResource())->getTempFolderPath()));
+        $reader->open(TestUsingResource::getResourcePath($fileName));
+        foreach ($reader->getSheetIterator() as $sheet) {
+            $rowIterator = $sheet->getRowIterator();
+
+            self::assertCount(\count($expectedRows), $rowIterator);
+
+            // After counting, iterating again reads the cell values as usual
+            $allRows = [];
+            foreach ($rowIterator as $row) {
+                $allRows[] = $row->toArray();
+            }
+            self::assertSame($expectedRows, $allRows);
+
+            break;
+        }
+        $reader->close();
+    }
+
+    public static function provideCountShouldMatchTheIteratedRowsCases(): iterable
+    {
+        yield ['one_sheet_with_shared_strings.xlsx'];
+
+        yield ['sheet_with_empty_rows_and_missing_row_index.xlsx'];
+
+        yield ['sheet_without_dimensions_but_spans_and_empty_cells.xlsx'];
+    }
+
     public function testReadShouldSupportEmptySharedString(): void
     {
         $allRows = $this->getAllRowsForFile('sheet_with_empty_shared_string.xlsx');

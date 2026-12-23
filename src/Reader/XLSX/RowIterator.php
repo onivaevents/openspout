@@ -239,7 +239,7 @@ final class RowIterator implements RowIteratorInterface, Countable
 
         $i = 0;
         foreach ($this as $_) {
-            $i++;
+            ++$i;
         }
 
         $this->xmlProcessor->registerCallback(self::XML_NODE_CELL, XMLProcessor::NODE_TYPE_START, [$this, 'processCellStartingNode']);
@@ -382,7 +382,7 @@ final class RowIterator implements RowIteratorInterface, Countable
         // Just a dummy cell for counting
         $cell = Cell::fromValue(false);
 
-        $this->currentlyProcessedRow->setCellAtIndex($cell, $currentColumnIndex);
+        $this->currentlyProcessedCells[$currentColumnIndex] = $cell;
         $this->lastColumnIndexProcessed = $currentColumnIndex;
 
         return XMLProcessor::PROCESSING_CONTINUE;
